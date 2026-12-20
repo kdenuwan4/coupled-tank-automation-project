@@ -1,6 +1,3 @@
-
-open_system('TankModel')   
-
 % Physical parameters - lab-scale two-tank system
 A1 = 0.02;      % Tank 1 cross-sectional area (m^2)
 A2 = 0.02;      % Tank 2 cross-sectional area (m^2)
@@ -13,8 +10,9 @@ g = 9.81;       % gravity (m/s^2)
 k1 = Cd1*a1*sqrt(2*g);   % lumped outflow coefficient, tank 1
 k2 = Cd2*a2*sqrt(2*g);   % lumped outflow coefficient, tank 2
 
-Qmax = 9e-5;
-k_pump = Qmax/10;
+Vmax = 10;                  % pump command range (V)
+Qmax = 9e-5;                % pump max flow (m^3/s)
+k_pump = Qmax/Vmax;         % pump gain (m^3/s per volt)
 
 
 % Target operating point
@@ -51,3 +49,7 @@ disp(['Kd   = ', num2str(Kd)]);
 disp(['Nf   = ', num2str(Nf), ' rad/s']);
 
 kd_extra = 0.25*k2;        % extra valve: 25% of valve 2's outflow coefficient
+
+
+%Build the pumlp lag
+tau_pump = 2;               % pump response time constant (s)

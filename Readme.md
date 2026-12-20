@@ -83,6 +83,8 @@ Q2 = k2 * sqrt(h2),   k2 = Cd2 * a2 * sqrt(2g)
 
 Each tank is a Simulink subsystem (Sum, 1/A gain, Integrator, Sqrt, Gain, with the outflow fed back to the Sum). Tank 1's outflow is Tank 2's inflow. All constants come from `params.m`.
 
+The actuator path between the controller and Tank 1 is: flow command -> divide by `k_pump` -> 0 to 10 V limit -> multiply by `k_pump` -> first-order pump lag (tau = 2 s) -> Tank 1. The controller output is therefore a voltage command, as it will be on the PLC. The model uses a maximum solver step of 1 s, because the fast pump lag and the slow tanks otherwise produce numerical ripples.
+
 | Parameter | Symbol | Value |
 |---|---|---|
 | Tank cross-section | A1, A2 | 0.02 m^2 |
@@ -90,6 +92,8 @@ Each tank is a Simulink subsystem (Sum, 1/A gain, Integrator, Sqrt, Gain, with t
 | Discharge coefficient | Cd1, Cd2 | 0.6 |
 | Lumped outflow coefficient | k1, k2 | 1.3288e-4 |
 | Pump max flow | Qmax | 9e-5 m^3/s |
+| Pump voltage range | Vmax | 10 V |
+| Pump time constant | tau_pump | 2 s |
 
 The model was validated by checking steady states against hand-calculated values: with unit constants, and with the realistic parameters, where both tanks settle at 0.2 m in about 1200 s.
 
@@ -146,7 +150,9 @@ B = [ 50; 0 ]    C = [ 0  1 ]    D = 0
 
 ### Stability margins
 
-For the PID at K = 0.03: gain margin infinite, phase margin 77.7 deg at 0.0109 rad/s (`stability.m`). The large phase margin explains the 0% overshoot. The infinite gain margin follows from the ideal pump model and would become finite with actuator lag.
+For the PID at K = 0.03 with an ideal pump: phase margin 77.7 deg at 0.0109 rad/s, gain margin infinite (`stability.m`). The loop is then an integrator plus one lag, whose phase never reaches -180 deg.
+
+With the 2 s pump lag included: phase margin 76.5 deg, gain margin 49.4 (about 34 dB) at 0.158 rad/s. The lag is about 70 times faster than the tanks, so it barely costs phase margin, but it makes the gain margin finite. The large phase margin explains the 0% overshoot.
 
 Raising the gain shrinks the phase margin and overshoot appears:
 
@@ -176,10 +182,11 @@ Controller: Simulink PID block (parallel form, filtered derivative, output limit
 
 **Disturbance rejection.** An extra outflow valve on Tank 2 (25% of valve 2's coefficient, `kd_extra` in `params.m`) opens at t = 600 s while the setpoint is held at 0.2 m. Tank 2 dips by 31 mm (to 0.1687 m) and returns to the 2% band after about 496 s. The integrator raises the pump flow to 7.43e-5 m^3/s, matching the hand-calculated sum of both outflows, and Tank 1 settles near 0.31 m (calculated 0.3125 m; a linearized model would predict 0.300 m). The pump does not saturate. Recovery is slower than setpoint tracking (about 246 s) because the disturbance enters downstream of the pole-zero cancellation, so the plant's slow pole (135 s time constant) appears in the response. The plant poles moved to about -0.0059 and -0.0093 at the new operating point, yet the controller still recovered, consistent with the 77.7 deg phase margin.
 
+With the pump voltage chain and lag included, the 5 cm step still settles in about 375 s. The pump voltage rises from 6.6 V to the 10 V limit for about 35 s, then settles near 7.4 V (hand calculation: 7.38 V).
+
 ## Assumptions and known limitations
 
-- The plant input is pump **flow** (m^3/s). A voltage-to-flow pump gain is not in the model yet and is needed for the PLC phase.
-- Ideal actuator (no pump lag) and ideal level sensor (no noise or delay).
+- Ideal level sensor (no noise or delay). The pump is modeled as a first-order lag (tau = 2 s) with no dead zone or nonlinearity.
 - Identical tanks and valves. Asymmetric valves would split the two poles.
 - Physical level limits (empty and overflow) are not enforced in the integrators.
 - Disturbance recovery (about 496 s) is slower than setpoint tracking because the PID cancels the plant's slow poles, which a disturbance at Tank 2 bypasses. A design that does not rely on cancellation would recover faster.
