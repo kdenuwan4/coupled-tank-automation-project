@@ -1,0 +1,39 @@
+﻿FUNCTION_BLOCK "FB_TwoTank"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      u_volt : Real := 6.603;
+   END_VAR
+
+   VAR_OUTPUT 
+      h1 : Real := 0.2;
+      h2 : Real := 0.2;
+   END_VAR
+
+   VAR 
+      q_pump { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Real := 5.94E-05;
+   END_VAR
+
+   VAR_TEMP 
+      q1 : Real;
+      q2 : Real;
+   END_VAR
+
+   VAR CONSTANT 
+      k_valve : Real := 0.00013288;
+      k_pump : Real := 9.0E-06;
+      tau_pump : Real := 2.0;
+      "dt" : Real := 0.1;
+      A_tank : Real := 0.02;
+   END_VAR
+
+
+BEGIN
+	#q_pump := #q_pump + (#dt / #tau_pump) * (#u_volt * #k_pump - #q_pump);
+	
+	#q1 := #k_valve * SQRT(MAX(IN1 := #h1, IN2 := 0.0));
+	#q2 := #k_valve * SQRT(MAX(IN1 := #h2, IN2 := 0.0));
+	#h1 := #h1 + #dt * (#q_pump - #q1) / #A_tank;
+	#h2 := #h2 + #dt * (#q1 - #q2) / #A_tank;
+END_FUNCTION_BLOCK
+

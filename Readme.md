@@ -35,6 +35,7 @@ two-tank-control-plc-ai/
 │   ├── sys_lin.mat            saved linearized model
 │   └── figures/
 ├── 02-plc-tia-portal/
+│   └── figures/
 ├── 03-scada-communication/
 ├── 04-ai-anomaly-detection/
 ├── 05-final-project/
@@ -64,7 +65,7 @@ Pump -> Qin -> [Tank 1, h1] -> Q1 (valve 1) -> [Tank 2, h2] -> Q2 (valve 2) -> d
 
 Cascade configuration: Tank 1 drains one-way into Tank 2, which drains to atmosphere. Tank 2's level does not affect Tank 1.
 
-## Phase 1: Modeling and control design
+# Phase 1: Modeling and control design
 
 ### Plant model
 
@@ -230,3 +231,17 @@ The small overshoot on the large step arises because the pole-zero cancellation 
 ## Tools
 
 MATLAB / Simulink and Simulink Control Design. Siemens TIA Portal with PLCSIM and Python are planned for later phases.
+
+
+
+# Phase 2: PLC implementation (TIA Portal + PLCSIM)
+
+
+The plant is implemented as a function block (`FB_TwoTank`, SCL) on a
+simulated S7-1511 (firmware V2.9). It is called from a cyclic interrupt
+OB (OB30, 100 ms) so the Euler integration step matches the real step.
+The block contains a first-order pump lag (tau = 2 s) and two tanks with
+Bernoulli outflow, using the same parameters as the Simulink model.
+
+Open-loop check: a 7.0 V pump command settles both levels at 0.2248 m,
+matching the hand calculation (6.3e-5 / 1.3288e-4)^2.
