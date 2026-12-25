@@ -246,7 +246,6 @@ Bernoulli outflow, using the same parameters as the Simulink model.
 Open-loop check: a 7.0 V pump command settles both levels at 0.2248 m,
 matching the hand calculation (6.3e-5 / 1.3288e-4)^2.
 
-
 The controller is a PID_Compact technology object (PID_Level) called in the
 same 100 ms cyclic interrupt as the plant. The Simulink gains are converted
 to the ISA form used by Siemens: Kp = 459 %/m (percent of pump range per
@@ -258,3 +257,10 @@ switches to automatic with bumpless transfer.
 settling time 243 s (2 % band), overshoot 0.55 %, pump output peak about
 99.6 %, final output 69.25 % (hand calculation 69.25 %). The Simulink
 result for the same step is 246 s.
+
+5 cm setpoint step (0.20 to 0.25 m), measured with a CPU trace in PLCSIM
+Advanced (PLC time): the pump saturates for about 27 s, then the level
+settles within 1 mm (2 % band) after 300 s with 1.36 % overshoot. The
+built-in anti-windup of PID_Compact handles the saturation without a
+large overshoot. Both step tests meet the design specification
+(overshoot at most 10 %, settling at most 400 s, pump within range).
