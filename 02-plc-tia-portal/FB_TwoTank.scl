@@ -6,12 +6,13 @@ VERSION : 0.1
    END_VAR
 
    VAR_OUTPUT 
-      h1 : Real := 0.2;
+      h1 : Real := 0.1125;
       h2 : Real := 0.2;
    END_VAR
 
    VAR 
-      q_pump { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Real := 5.94E-05;
+      q_pump { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Real := 4.4574E-05;
+      ticks : Int;
    END_VAR
 
    VAR_TEMP 
@@ -20,7 +21,8 @@ VERSION : 0.1
    END_VAR
 
    VAR CONSTANT 
-      k_valve : Real := 0.00013288;
+      k1 : Real := 0.00013288;
+      k2 : Real := 9.966E-05;
       k_pump : Real := 9.0E-06;
       tau_pump : Real := 2.0;
       "dt" : Real := 0.1;
@@ -31,9 +33,11 @@ VERSION : 0.1
 BEGIN
 	#q_pump := #q_pump + (#dt / #tau_pump) * (#u_volt * #k_pump - #q_pump);
 	
-	#q1 := #k_valve * SQRT(MAX(IN1 := #h1, IN2 := 0.0));
-	#q2 := #k_valve * SQRT(MAX(IN1 := #h2, IN2 := 0.0));
+	#q1 := #k1 * SQRT(MAX(IN1 := #h1, IN2 := 0.0));
+	#q2 := #k2 * SQRT(MAX(IN1 := #h2, IN2 := 0.0));
 	#h1 := #h1 + #dt * (#q_pump - #q1) / #A_tank;
 	#h2 := #h2 + #dt * (#q1 - #q2) / #A_tank;
+	
+	#ticks := #ticks + 1;
 END_FUNCTION_BLOCK
 

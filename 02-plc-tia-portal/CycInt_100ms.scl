@@ -1,0 +1,51 @@
+﻿ORGANIZATION_BLOCK "CycInt_100ms"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+	"FB_TwoTank_DB"(u_volt := "Process_DB".pid_out_pct * 0.1);
+	
+	"Process_DB".level_h2 := "FB_TwoTank_DB".h2;
+	
+	IF NOT "Process_DB".auto_released THEN
+	    "Process_DB".manual_enable := TRUE;
+	    "Process_DB".startup_ticks := "Process_DB".startup_ticks + 1;
+	    "Process_DB".pid_ack := ("Process_DB".startup_ticks = 90);
+	    IF "Process_DB".startup_ticks >= 100 THEN
+	        "Process_DB".manual_enable := FALSE;
+	        "Process_DB".auto_released := TRUE;
+	    END_IF;
+	END_IF;
+	
+	// 0 = PID_Level (original), 1 = PID_Level_A (model-based), 2 = PID_Level_AB (auto-tuned)
+	"PID_Level"(Setpoint := "Process_DB".setpoint,
+	            Input := "Process_DB".level_h2,
+	            ManualEnable := "Process_DB".manual_enable OR ("Process_DB".ctrl_sel <> 0),
+	            ManualValue := "Process_DB".pid_out_pct,
+	            ErrorAck := "Process_DB".pid_ack,
+	            Output => "Process_DB".out_orig);
+	
+	"PID_Level_A"(Setpoint := "Process_DB".setpoint,
+	              Input := "Process_DB".level_h2,
+	              ManualEnable := "Process_DB".manual_enable OR ("Process_DB".ctrl_sel <> 1),
+	              ManualValue := "Process_DB".pid_out_pct,
+	              ErrorAck := "Process_DB".pid_ack,
+	              Output => "Process_DB".out_A);
+	
+	"PID_Level_AB"(Setpoint := "Process_DB".setpoint,
+	               Input := "Process_DB".level_h2,
+	               ManualEnable := "Process_DB".manual_enable OR ("Process_DB".ctrl_sel <> 2),
+	               ManualValue := "Process_DB".pid_out_pct,
+	               ErrorAck := "Process_DB".pid_ack,
+	               Output => "Process_DB".out_AB);
+	
+	CASE "Process_DB".ctrl_sel OF
+	    0:
+	        "Process_DB".pid_out_pct := "Process_DB".out_orig;
+	    1:
+	        "Process_DB".pid_out_pct := "Process_DB".out_A;
+	    2:
+	        "Process_DB".pid_out_pct := "Process_DB".out_AB;
+	END_CASE;
+END_ORGANIZATION_BLOCK
+

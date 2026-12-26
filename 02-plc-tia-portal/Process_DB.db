@@ -1,0 +1,28 @@
+﻿DATA_BLOCK "Process_DB"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR 
+      setpoint : Real;
+      startup_ticks : Int;
+      auto_released : Bool;
+      pid_ack : Bool;
+      level_h2 : Real;
+      pid_out_pct : Real;
+      manual_enable : Bool;
+      out_orig : Real;
+      out_A : Real;
+      out_AB : Real;
+      ctrl_sel : Int;
+   END_VAR
+
+
+BEGIN
+   setpoint := 0.2;
+   level_h2 := 0.2;
+   pid_out_pct := 49.5;
+   manual_enable := True;
+   ctrl_sel := 1;
+
+END_DATA_BLOCK
+
