@@ -2,7 +2,7 @@
 run('params.m');
 load_system('TankModel');
 
-io(1) = linio('TankModel/Step',  1, 'input');    % pump flow in
+io(1) = linio('TankModel/Integrator',  1, 'openinput');    % flow into Tank 1, loop opened here
 io(2) = linio('TankModel/Tank2', 1, 'output');   % Tank 2 level out
 
 sys_lin = linearize('TankModel', io);

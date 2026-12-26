@@ -264,3 +264,20 @@ settles within 1 mm (2 % band) after 300 s with 1.36 % overshoot. The
 built-in anti-windup of PID_Compact handles the saturation without a
 large overshoot. Both step tests meet the design specification
 (overshoot at most 10 %, settling at most 400 s, pump within range).
+
+At start-up, OB30 holds PID_Level in manual mode at the operating point
+(66.03 %) for 10 s of PLC time, acknowledges the start-up sampling-time
+error with a one-cycle ErrorAck, and then releases the loop to
+automatic. No operator action is needed after a CPU start. The start-up
+variables are deliberately non-retentive, so the sequence runs again
+after every restart.
+
+Asymmetric valves: valve 2 has 75 % of the orifice area of valve 1, so the
+plant has two different poles (-0.0056 and -0.0099 rad/s at 0.2 m). The
+PID zeros are placed one on each pole. Converted to PID_Compact:
+Kp = 479.1 %/m, Ti = 260.5 s, Td = 49.6 s, derivative delay coefficient
+0.40. The operating pump output is 49.5 %.
+
+5 cm setpoint step (0.20 to 0.25 m), PLCSIM Advanced, PLC time:
+settling 217 s (1 mm band), overshoot 0.79 %. The Simulink model gives
+193 s and 1.05 % for the same step.
