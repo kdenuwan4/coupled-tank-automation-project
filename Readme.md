@@ -281,3 +281,15 @@ Kp = 479.1 %/m, Ti = 260.5 s, Td = 49.6 s, derivative delay coefficient
 5 cm setpoint step (0.20 to 0.25 m), PLCSIM Advanced, PLC time:
 settling 217 s (1 mm band), overshoot 0.79 %. The Simulink model gives
 193 s and 1.05 % for the same step.
+
+A second controller instance (PID_Level_A) was tuned with the PID_Compact
+fine-tuning relay test on the asymmetric plant. The block chose Kp = 17094.6
+%/m, Ti = 36.1 s, Td = 9.17 s, derivative delay coefficient 0.1, proportional
+weighting 0.25 and derivative weighting 0. Only one instance drives the pump;
+the other is held in manual and tracks the output, so switching with the
+Bool use_A is bumpless.
+
+5 cm step (0.20 to 0.25 m), PLCSIM Advanced, PLC time, 1 mm band:
+model-based design: 217 s, 0.79 % overshoot;
+auto-tuned design: 119 s, 1.67 % overshoot. The auto-tuned loop is faster
+but drives the pump between its limits and swings Tank 1 by several centimetres.
